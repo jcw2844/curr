@@ -1,0 +1,48 @@
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix edu: <http://library.school.kr/schema/education/> .
+@prefix curric: <http://example.org/curriculum/> .
+
+# --- 과목(Subject) 정의 ---
+curric:Korean a edu:Subject ; dc:title "국어" .
+curric:SocialStudies a edu:Subject ; dc:title "사회" .
+curric:Science a edu:Subject ; dc:title "과학" .
+
+# --- 국어과 성취기준 (kokstory.txt) ---
+curric:4-KO-01-01 a edu:AchievementStandard ; edu:code "4국01-01" ; skos:prefLabel "중요한 내용과 주제를 파악하며 듣고 그 내용을 요약한다." ; edu:subject curric:Korean . [cite: 1]
+curric:4-KO-01-02 a edu:AchievementStandard ; edu:code "4국01-02" ; skos:prefLabel "원인과 결과의 관계를 고려하여 내용을 예측하며 듣고 말한다." ; edu:subject curric:Korean . [cite: 1]
+curric:4-KO-01-03 a edu:AchievementStandard ; edu:code "4국01-03" ; skos:prefLabel "상황에 적절한 준언어⋅비언어적 표현을 활용하여 듣고 말한다." ; edu:subject curric:Korean . [cite: 2]
+curric:4-KO-01-04 a edu:AchievementStandard ; edu:code "4국01-04" ; skos:prefLabel "상황과 상대의 입장을 이해하고 예의를 지키며 대화한다." ; edu:subject curric:Korean . [cite: 2]
+curric:4-KO-01-05 a edu:AchievementStandard ; edu:code "4국01-05" ; skos:prefLabel "목적과 주제에 알맞게 자료를 정리하여 자신감 있게 발표한다." ; edu:subject curric:Korean . [cite: 3]
+curric:4-KO-01-06 a edu:AchievementStandard ; edu:code "4국01-06" ; skos:prefLabel "주제에 적절한 의견과 이유를 제시하고 서로의 생각을 교환하며 토의한다." ; edu:subject curric:Korean . [cite: 3]
+curric:4-KO-02-01 a edu:AchievementStandard ; edu:code "4국02-01" ; skos:prefLabel "글의 의미를 파악하며 유창하게 글을 읽는다." ; edu:subject curric:Korean . [cite: 4]
+curric:4-KO-02-02 a edu:AchievementStandard ; edu:code "4국02-02" ; skos:prefLabel "문단과 글에서 중심 생각을 파악하고 내용을 간추린다." ; edu:subject curric:Korean . [cite: 4]
+curric:4-KO-02-03 a edu:AchievementStandard ; edu:code "4국02-03" ; skos:prefLabel "질문을 활용하여 글을 예측하며 읽고 자신의 읽기 과정을 점검한다." ; edu:subject curric:Korean . [cite: 5]
+curric:4-KO-02-04 a edu:AchievementStandard ; edu:code "4국02-04" ; skos:prefLabel "글에 나타난 사실과 의견을 구분하고 필자와 자신의 의견을 비교한다." ; edu:subject curric:Korean . [cite: 5]
+curric:4-KO-02-05 a edu:AchievementStandard ; edu:code "4국02-05" ; skos:prefLabel "글이나 자료의 출처가 믿을 만한지 판단한다." ; edu:subject curric:Korean . [cite: 6]
+curric:4-KO-02-06 a edu:AchievementStandard ; edu:code "4국02-06" ; skos:prefLabel "바람직한 읽기 습관을 형성하고 읽기에 대한 자신감을 기른다." ; edu:subject curric:Korean . [cite: 6]
+
+# --- 과학과 성취기준 (sien.txt) ---
+curric:4-SC-11-01 a edu:AchievementStandard ; edu:code "4과11-01" ; skos:prefLabel "흐르는 물의 작용과 강 주변 지형의 특징을 관련지을 수 있다." ; edu:subject curric:Science . [cite: 7]
+curric:4-SC-11-02 a edu:AchievementStandard ; edu:code "4과11-02" ; skos:prefLabel "화산의 의미와 화산 활동으로 나오는 물질을 알고, 화산 활동을 모형으로 표현할 수 있다." ; edu:subject curric:Science . [cite: 8]
+curric:4-SC-11-03 a edu:AchievementStandard ; edu:code "4과11-03" ; skos:prefLabel "화성암을 관찰하고 분류할 수 있다." ; edu:subject curric:Science . [cite: 8]
+curric:4-SC-11-04 a edu:AchievementStandard ; edu:code "4과11-04" ; skos:prefLabel "화산 활동과 지진이 우리 생활에 미치는 영향을 조사하여, 대처 방법을 실천할 수 있다." ; edu:subject curric:Science . [cite: 9]
+curric:4-SC-12-01 a edu:AchievementStandard ; edu:code "4과12-01" ; skos:prefLabel "균류⋅원생생물⋅세균을 관찰하여 특징과 사는 곳을 설명할 수 있다." ; edu:subject curric:Science . [cite: 10]
+curric:4-SC-12-02 a edu:AchievementStandard ; edu:code "4과12-02" ; skos:prefLabel "균류⋅원생생물⋅세균이 우리 생활에 미치는 영향을 조사하여 발표할 수 있다." ; edu:subject curric:Science . [cite: 10]
+curric:4-SC-12-03 a edu:AchievementStandard ; edu:code "4과12-03" ; skos:prefLabel "우리 생활에 생명과학이 이용되는 사례를 소개하는 자료를 만들어 공유할 수 있다." ; edu:subject curric:Science . [cite: 11]
+curric:4-SC-13-01 a edu:AchievementStandard ; edu:code "4과13-01" ; skos:prefLabel "달의 모양과 표면, 달의 위상변화를 관찰하여 밤하늘 관찰에 흥미를 가질 수 있다." ; edu:subject curric:Science . [cite: 12]
+curric:4-SC-13-02 a edu:AchievementStandard ; edu:code "4과13-02" ; skos:prefLabel "태양계 구성원을 알고, 태양과 행성을 조사할 수 있다." ; edu:subject curric:Science . [cite: 13]
+curric:4-SC-13-03 a edu:AchievementStandard ; edu:code "4과13-03" ; skos:prefLabel "별의 정의를 알고, 북극성 주변의 별자리를 관찰할 수 있다." ; edu:subject curric:Science . [cite: 13]
+
+# --- 사회과 성취기준 (sosien.txt) ---
+curric:4-SS-04-01 a edu:AchievementStandard ; edu:code "4사04-01" ; skos:prefLabel "옛날 풍습에 대해 알아보고, 오늘날과 비교하여 변화상을 파악한다." ; edu:subject curric:SocialStudies . 
+curric:4-SS-04-02 a edu:AchievementStandard ; edu:code "4사04-02" ; skos:prefLabel "옛날부터 오늘날까지 교통의 변화에 따른 이동과 생활 모습의 변화를 이해한다." ; edu:subject curric:SocialStudies . 
+curric:4-SS-04-03 a edu:AchievementStandard ; edu:code "4사04-03" ; skos:prefLabel "옛날부터 오늘날까지 통신수단의 변화에 따른 정보 교류와 의사소통 방식의 변화를 설명한다." ; edu:subject curric:SocialStudies . [cite: 15]
+curric:4-SS-05-01 a edu:AchievementStandard ; edu:code "4사05-01" ; skos:prefLabel "우리 지역을 표현한 다양한 종류의 지도를 찾아보고, 지도의 요소를 이해한다." ; edu:subject curric:SocialStudies . [cite: 16]
+curric:4-SS-05-02 a edu:AchievementStandard ; edu:code "4사05-02" ; skos:prefLabel "지도에서 우리 지역의 위치를 파악하고, 우리 지역의 지리 정보를 탐색한다." ; edu:subject curric:SocialStudies . [cite: 17]
+curric:4-SS-06-01 a edu:AchievementStandard ; edu:code "4사06-01" ; skos:prefLabel "지역의 문화유산을 통해 문화유산의 의미와 유형을 알아보고, 문화유산의 가치를 탐색한다." ; edu:subject curric:SocialStudies . [cite: 18]
+curric:4-SS-06-02 a edu:AchievementStandard ; edu:code "4사06-02" ; skos:prefLabel "지역의 박물관, 기념관, 유적지 등을 체험하고 지역의 역사를 이해한다." ; edu:subject curric:SocialStudies . [cite: 19]
+curric:4-SS-07-01 a edu:AchievementStandard ; edu:code "4사07-01" ; skos:prefLabel "자원의 희소성으로 인해 경제활동에서 선택의 문제가 발생함을 이해하고, 경제활동에서 합리적 선택의 방법을 탐색한다." ; edu:subject curric:SocialStudies . [cite: 20]
+curric:4-SS-07-02 a edu:AchievementStandard ; edu:code "4사07-02" ; skos:prefLabel "생산과 소비 활동을 파악하고, 인적⋅물적 교류의 사례를 통해 각 지역 및 사람들이 상호의존 관계를 맺고 있음을 탐색한다." ; edu:subject curric:SocialStudies . [cite: 21]
+curric:4-SS-08-01 a edu:AchievementStandard ; edu:code "4사08-01" ; skos:prefLabel "학교 자치 사례를 통하여 민주주의의 의미를 이해하고, 학교생활에서 민주주의를 실천하는 능력을 기른다." ; edu:subject curric:SocialStudies . [cite: 22]
+curric:4-SS-08-02 a edu:AchievementStandard ; edu:code "4사08-02" ; skos:prefLabel "지역에서 이루어지는 민주주의 사례를 통해 주민 자치와 주민 참여의 중요성을 파악하고, 지역사회의 문제 해결에 참여하는 태도를 기른다." ; edu:subject curric:SocialStudies . [cite: 23]

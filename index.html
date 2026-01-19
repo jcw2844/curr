@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교육과정 성취기준 챗봇 & 마인드 그램</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Cytoscape.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
+
+    <style>
+        :root {
+            --primary-bg: #f0f2f5;
+            --chat-bg: #ffffff;
+            --accent-color: #4a90e2;
+            --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--primary-bg);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            color: var(--text-primary);
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--chat-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Left Panel: Chatbot */
+        .left-panel {
+            flex: 1;
+            /* 30-40% roughly */
+            min-width: 350px;
+            max-width: 450px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Right Panel: Mind Gram */
+        .right-panel {
+            flex: 2;
+            position: relative;
+        }
+
+        /* Chatbot Styles */
+        .chat-header {
+            padding: 20px;
+            background: var(--accent-gradient);
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #f9fafb;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            background-color: white;
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+        }
+
+        .message.user {
+            background: var(--accent-gradient);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 4px 10px rgba(118, 75, 162, 0.3);
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .send-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            background: #357abd;
+        }
+
+        /* Cytoscape Container */
+        #cy {
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .graph-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .control-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            font-size: 0.9rem;
+            color: #555;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: #f8f9fa;
+            color: var(--accent-color);
+        }
+
+        /* Suggestion Styles */
+        .suggestion-box {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .suggestion-title {
+            font-size: 0.85rem;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .suggestion-chip {
+            background: #f0f7ff;
+            border: 1px solid #cce4ff;
+            color: #0066cc;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .suggestion-chip:hover {
+            background: #e0efff;
+            transform: translateX(3px);
+        }
+
+        .tip-text {
+            font-size: 0.85rem;
+            color: #666;
+            background: #fff8e1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ffeeba;
+            margin-top: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #888;
+            margin-top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Info Box Styles */
+        .info-section {
+            padding: 20px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: #e9f0fe;
+            color: #4a90e2;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .info-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        .info-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Chatbot Side -->
+        <div class="panel left-panel">
+            <div class="info-section">
+                <div class="info-badge">2022 개정 교육과정</div>
+                <h2 class="info-title">4학년 교과 성취기준</h2>
+                <p class="info-desc">국어 &middot; 사회 &middot; 과학 | 성취기준 탐색</p>
+            </div>
+            <div class="chat-header">
+                <i class="fas fa-robot"></i>
+                <span>성취기준 챗봇</span>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    안녕하세요! <strong>성취기준 도우미</strong>입니다. 👋<br><br>
+                    2022 개정 교육과정 4학년 국어, 사회, 과학 성취기준에 대해 물어봐주세요.
+
+                    <div class="suggestion-box">
+                        <p class="suggestion-title">💡 궁금한 내용을 클릭해보세요:</p>
+                        <button class="suggestion-chip" onclick="handleCommand('화산 활동은 어떤 성취기준이 있어?')">1. 화산 활동은 어떤
+                            성취기준이 있어?</button>
+                        <button class="suggestion-chip" onclick="handleCommand('민주주의와 관련된 내용 알려줘')">2. 민주주의와 관련된 내용
+                            알려줘</button>
+                    </div>
+
+                    <div class="tip-text">
+                        <strong>🔍 질문 팁:</strong><br>
+                        문장보다는 <em>"읽기", "촌락", "지진"</em> 처럼 핵심 단어를 포함해서 질문하면 더 정확한 성취기준을 찾을 수 있어요!
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="userInput" placeholder="질문을 입력하세요...">
+                <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- Mind Gram Side -->
+        <div class="panel right-panel">
+            <div id="cy"></div>
+            <div class="graph-controls">
+                <button class="control-btn" onclick="resetZoom()"><i class="fas fa-compress-arrows-alt"></i>
+                    전체보기</button>
+                <button class="control-btn" onclick="layoutRandom()"><i class="fas fa-random"></i> 재배치</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Definition (from txt/ttl files) ---
+        const rawData = [
+            // Korean (국어)
+            { code: "4국01-01", subject: "국어", type: "듣기⋅말하기", text: "중요한 내용과 주제를 파악하며 듣고 그 내용을 요약한다." },
+            { code: "4국01-02", subject: "국어", type: "듣기⋅말하기", text: "원인과 결과의 관계를 고려하여 내용을 예측하며 듣고 말한다." },
+            { code: "4국01-03", subject: "국어", type: "듣기⋅말하기", text: "상황에 적절한 준언어⋅비언어적 표현을 활용하여 듣고 말한다." },
+            { code: "4국01-04", subject: "국어", type: "듣기⋅말하기", text: "상황과 상대의 입장을 이해하고 예의를 지키며 대화한다." },
+            { code: "4국01-05", subject: "국어", type: "듣기⋅말하기", text: "목적과 주제에 알맞게 자료를 정리하여 자신감 있게 발표한다." },
+            { code: "4국01-06", subject: "국어", type: "듣기⋅말하기", text: "주제에 적절한 의견과 이유를 제시하고 서로의 생각을 교환하며 토의한다." },
+            { code: "4국02-01", subject: "국어", type: "읽기", text: "글의 의미를 파악하며 유창하게 글을 읽는다." },
+            { code: "4국02-02", subject: "국어", type: "읽기", text: "문단과 글에서 중심 생각을 파악하고 내용을 간추린다." },
+            { code: "4국02-03", subject: "국어", type: "읽기", text: "질문을 활용하여 글을 예측하며 읽고 자신의 읽기 과정을 점검한다." },
+            { code: "4국02-04", subject: "국어", type: "읽기", text: "글에 나타난 사실과 의견을 구분하고 필자와 자신의 의견을 비교한다." },
+            { code: "4국02-05", subject: "국어", type: "읽기", text: "글이나 자료의 출처가 믿을 만한지 판단한다." },
+            { code: "4국02-06", subject: "국어", type: "읽기", text: "바람직한 읽기 습관을 형성하고 읽기에 대한 자신감을 기른다." },
+
+            // Science (과학)
+            { code: "4과11-01", subject: "과학", type: "지표의 변화", text: "흐르는 물의 작용과 강 주변 지형의 특징을 관련지을 수 있다." },
+            { code: "4과11-02", subject: "과학", type: "화산과 지진", text: "화산의 의미와 화산 활동으로 나오는 물질을 알고, 화산 활동을 모형으로 표현할 수 있다." },
+            { code: "4과11-03", subject: "과학", type: "화산과 지진", text: "화성암을 관찰하고 분류할 수 있다." },
+            { code: "4과11-04", subject: "과학", type: "화산과 지진", text: "화산 활동과 지진이 우리 생활에 미치는 영향을 조사하여, 대처 방법을 실천할 수 있다." },
+            { code: "4과12-01", subject: "과학", type: "생물의 생활", text: "균류⋅원생생물⋅세균을 관찰하여 특징과 사는 곳을 설명할 수 있다." },
+            { code: "4과12-02", subject: "과학", type: "생물의 생활", text: "균류⋅원생생물⋅세균이 우리 생활에 미치는 영향을 조사하여 발표할 수 있다." },
+            { code: "4과12-03", subject: "과학", type: "생물의 생활", text: "우리 생활에 생명과학이 이용되는 사례를 소개하는 자료를 만들어 공유할 수 있다." },
+            { code: "4과13-01", subject: "과학", type: "지구와 달", text: "달의 모양과 표면, 달의 위상변화를 관찰하여 밤하늘 관찰에 흥미를 가질 수 있다." },
+            { code: "4과13-02", subject: "과학", type: "지구와 달", text: "태양계 구성원을 알고, 태양과 행성을 조사할 수 있다." },
+            { code: "4과13-03", subject: "과학", type: "지구와 달", text: "별의 정의를 알고, 북극성 주변의 별자리를 관찰할 수 있다." },
+
+            // Social Studies (사회)
+            { code: "4사04-01", subject: "사회", type: "사회 변화", text: "옛날 풍습에 대해 알아보고, 오늘날과 비교하여 변화상을 파악한다." },
+            { code: "4사04-02", subject: "사회", type: "사회 변화", text: "옛날부터 오늘날까지 교통의 변화에 따른 이동과 생활 모습의 변화를 이해한다." },
+            { code: "4사04-03", subject: "사회", type: "사회 변화", text: "옛날부터 오늘날까지 통신수단의 변화에 따른 정보 교류와 의사소통 방식의 변화를 설명한다." },
+            { code: "4사05-01", subject: "사회", type: "지형 환경", text: "우리 지역을 표현한 다양한 종류의 지도를 찾아보고, 지도의 요소를 이해한다." },
+            { code: "4사05-02", subject: "사회", type: "지형 환경", text: "지도에서 우리 지역의 위치를 파악하고, 우리 지역의 지리 정보를 탐색한다." },
+            { code: "4사06-01", subject: "사회", type: "문화유산", text: "지역의 문화유산을 통해 문화유산의 의미와 유형을 알아보고, 문화유산의 가치를 탐색한다." },
+            { code: "4사06-02", subject: "사회", type: "문화유산", text: "지역의 박물관, 기념관, 유적지 등을 체험하고 지역의 역사를 이해한다." },
+            { code: "4사07-01", subject: "사회", type: "경제", text: "자원의 희소성으로 인해 경제활동에서 선택의 문제가 발생함을 이해하고, 경제활동에서 합리적 선택의 방법을 탐색한다." },
+            { code: "4사07-02", subject: "사회", type: "경제", text: "생산과 소비 활동을 파악하고, 인적⋅물적 교류의 사례를 통해 각 지역 및 사람들이 상호의존 관계를 맺고 있음을 탐색한다." },
+            { code: "4사08-01", subject: "사회", type: "정치", text: "학교 자치 사례를 통하여 민주주의의 의미를 이해하고, 학교생활에서 민주주의를 실천하는 능력을 기른다." },
+            { code: "4사08-02", subject: "사회", type: "정치", text: "지역에서 이루어지는 민주주의 사례를 통해 주민 자치와 주민 참여의 중요성을 파악하고, 지역사회의 문제 해결에 참여하는 태도를 기른다." }
+        ];
+
+        // --- Cytoscape Init ---
+        // Prepare elements
+        const elements = [];
+        const subjects = [...new Set(rawData.map(d => d.subject))];
+
+        // Root Node
+        elements.push({ data: { id: 'root', label: '교육과정\n성취기준' }, classes: 'root' });
+
+        // Subject Nodes
+        subjects.forEach(subj => {
+            elements.push({ data: { id: subj, label: subj }, classes: 'subject' });
+            elements.push({ data: { source: 'root', target: subj } });
+        });
+
+        // Standard Nodes
+        rawData.forEach(item => {
+            elements.push({
+                data: {
+                    id: item.code,
+                    label: item.code,
+                    fullText: item.text,
+                    parentSubject: item.subject
+                },
+                classes: 'standard ' + (item.subject === '국어' ? 'ko' : item.subject === '과학' ? 'sc' : 'ss')
+            });
+            elements.push({ data: { source: item.subject, target: item.code } });
+        });
+
+        const cy = cytoscape({
+            container: document.getElementById('cy'),
+            elements: elements,
+            style: [
+                {
+                    selector: 'node',
+                    style: {
+                        'label': 'data(label)',
+                        'text-valign': 'center',
+                        'text-halign': 'center',
+                        'font-family': 'Noto Sans KR',
+                        'font-size': '12px',
+                        'width': 'label',
+                        'height': 'label',
+                        'padding': '15px',
+                        'shape': 'round-rectangle',
+                        'text-wrap': 'wrap',
+                        'color': '#fff'
+                    }
+                },
+                {
+                    selector: 'edge',
+                    style: {
+                        'width': 2,
+                        'line-color': '#ccc',
+                        'target-arrow-color': '#ccc',
+                        'target-arrow-shape': 'triangle',
+                        'curve-style': 'bezier'
+                    }
+                },
+                {
+                    selector: '.root',
+                    style: {
+                        'background-color': '#2c3e50',
+                        'font-size': '16px',
+                        'font-weight': 'bold',
+                        'padding': '20px'
+                    }
+                },
+                {
+                    selector: '.subject',
+                    style: {
+                        'background-color': '#7f8c8d',
+                        'font-size': '14px'
+                    }
+                },
+                {
+                    selector: '.ko', // Korean
+                    style: { 'background-color': '#e74c3c' }
+                },
+                {
+                    selector: '.sc', // Science
+                    style: { 'background-color': '#27ae60' }
+                },
+                {
+                    selector: '.ss', // Social Studies
+                    style: { 'background-color': '#f39c12' }
+                },
+                {
+                    selector: ':selected',
+                    style: {
+                        'border-width': 4,
+                        'border-color': '#3498db',
+                        'background-color': '#3498db'
+                    }
+                }
+            ],
+            layout: {
+                name: 'concentric',
+                concentric: function (node) {
+                    if (node.id() === 'root') return 4;
+                    if (subjects.includes(node.id())) return 3;
+                    return 1;
+                },
+                levelWidth: function (nodes) { return 1; },
+                padding: 50
+            }
+        });
+
+        // Click event
+        cy.on('tap', 'node', function (evt) {
+            var node = evt.target;
+            if (node.hasClass('standard')) {
+                addBotMessage(`<strong>[${node.id()}]</strong><br>${node.data('fullText')}`);
+            }
+        });
+
+        // Layout helper
+        function layoutRandom() {
+            cy.layout({ name: 'cose', animate: true }).run();
+        }
+
+        function resetZoom() {
+            cy.fit();
+        }
+
+        // Initial decent layout
+        cy.layout({
+            name: 'cose',
+            animate: false,
+            padding: 50,
+            nodeRepulsion: 4500,
+            idealEdgeLength: 100,
+            gravity: 0.25
+        }).run();
+
+
+        // --- Chatbot Logic ---
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function addMessage(text, type) {
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addBotMessage(text) {
+            addMessage(text, 'bot');
+        }
+
+        function addUserMessage(text) {
+            addMessage(text, 'user');
+        }
+
+        function handleCommand(text) {
+            addUserMessage(text);
+
+            const query = text.trim();
+            if (!query) return;
+
+            // Simple search
+            const results = rawData.filter(item =>
+                item.text.includes(query) ||
+                item.subject.includes(query) ||
+                item.code.includes(query) ||
+                item.type.includes(query)
+            );
+
+            if (results.length > 0) {
+                // Highlight nodes
+                cy.elements().removeClass('highlight');
+                const foundIds = results.map(r => `#${r.code}`).join(', ');
+
+                cy.$(foundIds).select();
+                cy.fit(cy.$(foundIds), 100); // zoom to found matches
+
+                let reply = `"${query}" 관련 성취기준을 ${results.length}개 찾았습니다.<br><br>`;
+                results.slice(0, 3).forEach(r => {
+                    reply += `✅ <strong>${r.code}</strong> (${r.subject})<br>${r.text}<br><br>`;
+                });
+                if (results.length > 3) reply += `...외 ${results.length - 3}개`;
+
+                addBotMessage(reply);
+            } else {
+                addBotMessage(`"${query}"에 대한 성취기준을 찾지 못했어요. 다른 키워드로 검색해보세요. (예: 듣기, 화산, 민주주의)`);
+            }
+        }
+
+        sendBtn.addEventListener('click', () => {
+            const text = userInput.value;
+            if (text) {
+                handleCommand(text);
+                userInput.value = '';
+            }
+        });
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const text = userInput.value;
+                if (text) {
+                    handleCommand(text);
+                    userInput.value = '';
+                }
+            }
+        });
+
+    </script>
+
+</body>
+
+</html>
